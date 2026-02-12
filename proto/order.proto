@@ -1,0 +1,61 @@
+syntax = "proto3";
+package exchange.order.v1;
+option go_package = "api/proto/orderpb;orderpb";
+
+import "google/protobuf/timestamp.proto";
+
+service OrderService {
+  rpc PlaceOrder(PlaceOrderRequest) returns (PlaceOrderResponse);
+  rpc CancelOrder(CancelOrderRequest) returns (CancelOrderResponse);
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+  rpc ListTrades(ListTradesRequest) returns (ListTradesResponse);
+}
+
+enum OrderType { ORDER_TYPE_LIMIT = 0; ORDER_TYPE_MARKET = 1; }
+enum TimeInForce { TIF_GTC = 0; TIF_IOC = 1; TIF_FOK = 2; }
+enum Side { SIDE_BUY = 0; SIDE_SELL = 1; }
+enum OrderStatus { NEW = 0; PARTIALLY_FILLED = 1; FILLED = 2; CANCELED = 3; REJECTED = 4; }
+
+message PlaceOrderRequest {
+  string user_id = 1;
+  string symbol = 2;
+  Side side = 3;
+  OrderType type = 4;
+  string price = 5;
+  string quantity = 6;
+  TimeInForce tif = 7;
+  string client_order_id = 8;
+}
+message PlaceOrderResponse { string order_id = 1; OrderStatus status = 2; }
+
+message CancelOrderRequest { string user_id = 1; string order_id = 2; }
+message CancelOrderResponse { OrderStatus status = 1; }
+
+message GetOrderRequest { string user_id = 1; string order_id = 2; }
+message GetOrderResponse {
+  string order_id = 1;
+  string symbol = 2;
+  Side side = 3;
+  OrderType type = 4;
+  string price = 5;
+  string quantity = 6;
+  string filled_quantity = 7;
+  OrderStatus status = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message ListOrdersRequest { string user_id = 1; repeated OrderStatus status = 2; int32 page = 3; int32 page_size = 4; }
+message ListOrdersResponse { repeated GetOrderResponse orders = 1; int32 total = 2; }
+
+message ListTradesRequest { string user_id = 1; string symbol = 2; int32 page = 3; int32 page_size = 4; }
+message Trade {
+  string trade_id = 1;
+  string order_id = 2;
+  Side side = 3;
+  string price = 4;
+  string quantity = 5;
+  google.protobuf.Timestamp filled_at = 6;
+}
+message ListTradesResponse { repeated Trade trades = 1; int32 total = 2; }

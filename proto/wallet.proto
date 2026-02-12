@@ -1,0 +1,42 @@
+syntax = "proto3";
+package exchange.wallet.v1;
+option go_package = "api/proto/walletpb;walletpb";
+
+import "google/protobuf/timestamp.proto";
+
+service WalletService {
+  rpc GetBalances(GetBalancesRequest) returns (GetBalancesResponse);
+  rpc GetDepositAddress(GetDepositAddressRequest) returns (GetDepositAddressResponse);
+  rpc Withdraw(WithdrawRequest) returns (WithdrawResponse);
+  rpc ListTransactions(ListTransactionsRequest) returns (ListTransactionsResponse);
+}
+
+message Balance { string currency = 1; string available = 2; string hold = 3; }
+
+message GetBalancesRequest { string user_id = 1; optional string currency = 2; }
+message GetBalancesResponse { repeated Balance balances = 1; }
+
+message GetDepositAddressRequest { string user_id = 1; string currency = 2; }
+message GetDepositAddressResponse { string address = 1; string tag = 2; }
+
+message WithdrawRequest {
+  string user_id = 1;
+  string currency = 2;
+  string chain = 3;
+  string amount = 4;
+  string address = 5;
+  string tag = 6;
+  string client_withdraw_id = 7;
+}
+message WithdrawResponse { string withdraw_id = 1; string status = 2; }
+
+message ListTransactionsRequest { string user_id = 1; int32 page = 2; int32 page_size = 3; }
+message Transaction {
+  string tx_id = 1;
+  string type = 2; // deposit/withdraw
+  string currency = 3;
+  string amount = 4;
+  string status = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+message ListTransactionsResponse { repeated Transaction items = 1; int32 total = 2; }

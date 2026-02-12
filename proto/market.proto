@@ -1,0 +1,40 @@
+syntax = "proto3";
+package exchange.market.v1;
+option go_package = "api/proto/marketpb;marketpb";
+
+import "google/protobuf/timestamp.proto";
+
+service MarketService {
+  rpc ListSymbols(ListSymbolsRequest) returns (ListSymbolsResponse);
+  rpc GetTicker(GetTickerRequest) returns (GetTickerResponse);
+  rpc GetDepth(GetDepthRequest) returns (GetDepthResponse);
+  rpc GetKline(GetKlineRequest) returns (GetKlineResponse);
+}
+
+message Symbol { string symbol = 1; string base = 2; string quote = 3; int32 price_precision = 4; int32 amount_precision = 5; }
+
+message ListSymbolsRequest {}
+message ListSymbolsResponse { repeated Symbol symbols = 1; }
+
+message GetTickerRequest { string symbol = 1; }
+message GetTickerResponse {
+  string symbol = 1;
+  string last = 2;
+  string bid = 3;
+  string ask = 4;
+  string high = 5;
+  string low = 6;
+  string volume = 7;
+  google.protobuf.Timestamp ts = 8;
+}
+
+message GetDepthRequest { string symbol = 1; int32 level = 2; }
+message DepthLevel { string price = 1; string amount = 2; }
+message GetDepthResponse { repeated DepthLevel bids = 1; repeated DepthLevel asks = 2; google.protobuf.Timestamp ts = 3; }
+
+message GetKlineRequest { string symbol = 1; string interval = 2; int32 limit = 3; }
+message Kline {
+  google.protobuf.Timestamp ts = 1;
+  string open = 2; string high = 3; string low = 4; string close = 5; string volume = 6;
+}
+message GetKlineResponse { repeated Kline items = 1; }
